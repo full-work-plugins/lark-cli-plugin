@@ -3,6 +3,7 @@
 import json
 import pathlib
 import re
+import shlex
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 core = json.loads((ROOT / 'plugin.json').read_text(encoding='utf-8'))
@@ -25,6 +26,15 @@ for suffix in ('setup', 'use'):
     text = (ROOT / 'skills' / skill / 'SKILL.md').read_text(encoding='utf-8')
     assert re.search(rf'^name: {re.escape(skill)}$', text, re.M), skill
     assert len(text.splitlines()) < 500
+    if suffix == 'use':
+        examples = [shlex.split(line) for line in text.splitlines()
+                    if line.startswith('lark-cli base +record-list ') and '--help' not in line]
+        assert len(examples) >= 2, '缺少连续两批记录的分页示例'
+        for offset, args in zip((0, 100), examples):
+            assert '--page-token' not in args, '记录列表使用偏移量分页'
+            for flag, expected in (('--as', 'user'), ('--format', 'json'),
+                                   ('--limit', '100'), ('--offset', str(offset))):
+                assert args.count(flag) == 1 and args[args.index(flag) + 1] == expected, flag
 notice = (ROOT / 'THIRD-PARTY-NOTICES.md').read_text(encoding='utf-8')
 assert 'zai-org/zcode-plugins' in notice and '0cc58d6' in notice
 source = json.loads((ROOT / 'zcode.lock.json').read_text(encoding='utf-8'))

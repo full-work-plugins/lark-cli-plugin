@@ -1,7 +1,7 @@
 {
   "name": "lark-cli",
   "description": "Use the local Lark CLI for docs, sheets, Base, messages, and calendars.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "type": "module",
   "main": "./dsh/lib/index.js",
